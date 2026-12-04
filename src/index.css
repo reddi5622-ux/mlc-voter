@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  :root {
+    --background: 252 38% 98%;
+    --foreground: 222 32% 16%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 32% 16%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 32% 16%;
+    --primary: 221 83% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 222 54% 14%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 248 26% 94%;
+    --muted-foreground: 220 18% 43%;
+    --accent: 330 81% 60%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 74% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 236 22% 89%;
+    --input: 236 22% 89%;
+    --ring: 330 81% 60%;
+    --radius: 0.85rem;
+  }
+
+  .dark {
+    --background: 224 54% 9%;
+    --foreground: 220 25% 95%;
+    --card: 223 48% 13%;
+    --card-foreground: 220 25% 95%;
+    --popover: 223 48% 13%;
+    --popover-foreground: 220 25% 95%;
+    --muted: 223 40% 18%;
+    --muted-foreground: 220 18% 68%;
+    --accent: 330 81% 60%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 223 36% 22%;
+    --input: 223 36% 22%;
+    --ring: 330 81% 60%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+@layer utilities {
+  .glass-panel {
+    @apply bg-white/85 dark:bg-navy-900/80 backdrop-blur-md border border-pink-200/50 dark:border-white/10 shadow-sm;
+  }
+
+  .glass-hero {
+    @apply bg-navy-950/60 backdrop-blur-xl border border-white/20 shadow-2xl;
+  }
+
+  .pink-blue-gradient {
+    background: linear-gradient(135deg, #be185d 0%, #ec4899 35%, #2563eb 75%, #38bdf8 100%);
+  }
+
+  .pink-blue-soft-bg {
+    background-color: #f8f7fc;
+    background-image:
+      radial-gradient(circle at 10% 12%, rgba(236, 72, 153, 0.12), transparent 36%),
+      radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.14), transparent 38%),
+      radial-gradient(circle at 80% 85%, rgba(37, 99, 235, 0.08), transparent 40%);
+  }
+
+  .dark .pink-blue-soft-bg {
+    background-color: #0b1326;
+    background-image:
+      radial-gradient(circle at 12% 15%, rgba(236, 72, 153, 0.16), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(37, 99, 235, 0.18), transparent 38%);
+  }
+
+  .telangana-grid-bg {
+    background-color: #101b35;
+    background-image:
+      radial-gradient(circle at 18% 18%, rgba(236, 72, 153, 0.28), transparent 40%),
+      radial-gradient(circle at 82% 14%, rgba(37, 99, 235, 0.34), transparent 44%),
+      radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.18), transparent 45%);
+  }
+}
