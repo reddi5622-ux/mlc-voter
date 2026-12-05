@@ -10,6 +10,7 @@ import { LoginPage } from "@/pages/LoginPage";
 import { ResetPasswordPage } from "@/pages/ResetPasswordPage";
 import { DistrictsPage } from "@/pages/DistrictsPage";
 import { DistrictHeritagePage } from "@/pages/DistrictHeritagePage";
+import { SocialFeedPage } from "@/pages/SocialFeedPage";
 import { MandalsPage } from "@/pages/MandalsPage";
 import { PollingStationsPage } from "@/pages/PollingStationsPage";
 import { PartsPage } from "@/pages/PartsPage";
@@ -51,6 +52,7 @@ export function AppRoutes() {
 
         {/* Public Electoral Lookup & Catalog */}
         <Route path="/voter-search" element={<VoterSearchPage />} />
+        <Route path="/updates" element={<SocialFeedPage />} />
         <Route path="/districts" element={<DistrictsPage />} />
         <Route path="/mandals" element={<MandalsPage />} />
         <Route path="/polling-stations" element={<PollingStationsPage />} />

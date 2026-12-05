@@ -8,6 +8,7 @@ import { LanguageProvider } from "@/hooks/useLanguage";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { resetPortalStore, portalService } from "@/services/portalService";
 import { parseElectoralFile } from "@/services/importParser";
+import { parseInstagramUrl, buildWhatsAppShareUrl } from "@/config/socialFeed";
 
 function renderApp(initialPath = "/") {
   const qc = new QueryClient({
@@ -63,6 +64,42 @@ describe("MLC Voter Information Portal – Telangana (Official 2026 Catalog)", (
 
     fireEvent.click(screen.getByRole("button", { name: "English" }));
     expect(screen.getByText("MLC VOTER INFORMATION PORTAL")).toBeInTheDocument();
+  });
+
+  it("renders @rakeshreddy_anugula Instagram feed, plays added reel URL, and provides WhatsApp share link", async () => {
+    const parsed = parseInstagramUrl("https://www.instagram.com/reel/C9xSampleReel123/?hl=en");
+    expect(parsed?.embedUrl).toBe("https://www.instagram.com/reel/C9xSampleReel123/embed/");
+    const waUrl = buildWhatsAppShareUrl(parsed!.permalink, "Community Update");
+    expect(waUrl).toContain("https://wa.me/?text=");
+    expect(waUrl).toContain(encodeURIComponent(parsed!.permalink));
+
+    renderApp("/updates");
+    expect((await screen.findAllByText("@rakeshreddy_anugula")).length).toBeGreaterThan(0);
+    const profileIframe = screen.getByTitle("Instagram feed for @rakeshreddy_anugula");
+    expect(profileIframe).toHaveAttribute(
+      "src",
+      "https://www.instagram.com/rakeshreddy_anugula/embed/"
+    );
+
+    const urlInput = screen.getByLabelText("Instagram Post or Reel URL");
+    fireEvent.change(urlInput, {
+      target: { value: "https://www.instagram.com/reel/C9xSampleReel123/" },
+    });
+    fireEvent.change(screen.getByLabelText("Optional Post Title"), {
+      target: { value: "Speech Reel" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Load & Play Post \/ Reel/i }));
+
+    expect(await screen.findByTitle("Speech Reel")).toHaveAttribute(
+      "src",
+      "https://www.instagram.com/reel/C9xSampleReel123/embed/"
+    );
+    const shareLinks = screen.getAllByRole("link", { name: /Share on WhatsApp/i });
+    expect(shareLinks.length).toBeGreaterThanOrEqual(2);
+    expect(shareLinks[1]).toHaveAttribute(
+      "href",
+      expect.stringContaining("https://wa.me/?text=")
+    );
   });
 
   it("opens dedicated District Heritage page when clicking Explore District", async () => {

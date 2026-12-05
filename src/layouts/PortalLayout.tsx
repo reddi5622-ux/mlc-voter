@@ -8,6 +8,7 @@ import {
   Database,
   FileSpreadsheet,
   FolderTree,
+  Instagram,
   Landmark,
   LogOut,
   MapPin,
@@ -35,6 +36,7 @@ import type { UserRole } from "@/types/portal";
 interface NavItem {
   labelKey:
   | "navFindVoter"
+  | "navUpdates"
   | "navPollingStations"
   | "navDistricts"
   | "navImport"
@@ -52,6 +54,7 @@ interface NavItem {
 
 const USER_NAV_ITEMS: NavItem[] = [
   { labelKey: "navFindVoter", to: "/voter-search", icon: Search },
+  { labelKey: "navUpdates", to: "/updates", icon: Instagram },
   { labelKey: "navPollingStations", to: "/polling-stations", icon: FolderTree },
   { labelKey: "navDistricts", to: "/districts", icon: MapPin },
 ];

@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LanguageToggle } from "@/components/LanguageToggle";
+import { InstagramShowcase } from "@/components/InstagramShowcase";
 import { PortalFooter } from "@/components/PortalFooter";
 import { useLanguage } from "@/hooks/useLanguage";
 import { assetUrl } from "@/lib/utils";
@@ -182,6 +183,12 @@ export function WelcomePage() {
                 className="hidden rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-white/20 md:inline-flex"
               >
                 {t.exploreHeritage}
+              </a>
+              <a
+                href="#social-feed"
+                className="hidden rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-white/20 md:inline-flex"
+              >
+                {t.navUpdates}
               </a>
               <span className="hidden items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs text-white/90 lg:inline-flex">
                 <MapPin className="h-3.5 w-3.5 text-accentPink-light" />
@@ -448,6 +455,11 @@ export function WelcomePage() {
                 </Card>
               ))}
             </div>
+          </div>
+
+          {/* SECTION 6: INSTAGRAM FEED & REELS (@rakeshreddy_anugula) + WHATSAPP SHARE */}
+          <div id="social-feed" className="pt-4">
+            <InstagramShowcase compact />
           </div>
         </div>
       </section>
