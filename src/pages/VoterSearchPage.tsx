@@ -96,6 +96,29 @@ export function VoterSearchPage() {
     queryKey: ["districts"],
     queryFn: () => portalService.getDistricts(),
   });
+  const { data: partsSummary = [] } = useQuery({
+    queryKey: ["parts"],
+    queryFn: () => portalService.getParts(),
+  });
+  const importedVoterCount = partsSummary.reduce((sum, p) => sum + p.record_count, 0);
+  const [copiedName, setCopiedName] = useState(false);
+
+  const handleOpenCeoWithCopy = async () => {
+    if (directNameInput.trim()) {
+      try {
+        await navigator.clipboard?.writeText(directNameInput.trim());
+        setCopiedName(true);
+        setTimeout(() => setCopiedName(false), 3000);
+      } catch {
+        // clipboard may be blocked in restricted contexts
+      }
+    }
+    window.open(
+      "https://ceotserms2.telangana.gov.in/MLC_search/Search.aspx",
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
 
   // Direct Name Lookup Query
   const {
@@ -297,6 +320,28 @@ export function VoterSearchPage() {
 
         {/* TAB 1: DIRECT VOTER NAME SEARCH -> FULL VOTER DETAILS SLIPS */}
         <TabsContent value="direct" className="space-y-6">
+          {importedVoterCount === 0 && (
+            <div className="flex flex-col gap-3 rounded-xl border border-amber-400/50 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-semibold">
+                  0 voter records imported into this portal yet (894 official 2026 polling stations &amp; PDF links are ready).
+                </p>
+                <p className="mt-0.5 opacity-85">
+                  To enable instant name lookup inside this portal, an Admin must upload official CEO Telangana roll PDFs/CSVs via Official Data Import—or click &ldquo;Search on CEO Telangana&rdquo; below.
+                </p>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => navigate(hasRole(["super_admin", "administrator"]) ? "/data-import" : "/login")}
+                className="shrink-0 border-amber-500/40 bg-white/80 text-amber-950 hover:bg-white dark:bg-navy-900 dark:text-amber-100"
+              >
+                <Upload className="h-3.5 w-3.5 text-accentPink" />
+                {hasRole(["super_admin", "administrator"]) ? "Import Official Rolls" : "Admin Import Login"}
+              </Button>
+            </div>
+          )}
+
           <Card className="glass-panel">
             <CardContent className="pt-5">
               <form onSubmit={handleDirectSubmit} className="grid grid-cols-1 gap-3 md:grid-cols-12">
@@ -366,26 +411,25 @@ export function VoterSearchPage() {
                 </p>
                 <div className="flex flex-wrap justify-center gap-3">
                   <Button
+                    type="button"
+                    onClick={handleOpenCeoWithCopy}
                     className="bg-gradient-to-r from-accentPink to-royalBlue text-white"
-                    asChild
                   >
-                    <a
-                      href="https://ceotserms2.telangana.gov.in/MLC_search/Search.aspx"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {t.ceoNameSearch} <ExternalLink className="h-4 w-4" />
-                    </a>
+                    {copiedName ? "Name Copied! Opening CEO Search..." : `${t.ceoNameSearch} (Copy Name & Open)`}
+                    <ExternalLink className="h-4 w-4" />
                   </Button>
                   <Button variant="outline" onClick={() => setActiveTab("browse")}>
                     {t.browseRollTab}
                   </Button>
-                  {hasRole(["super_admin", "administrator"]) && (
-                    <Button variant="outline" onClick={() => navigate("/data-import")}>
-                      <Upload className="h-4 w-4 text-accentPink" />
-                      {t.importPdf}
-                    </Button>
-                  )}
+                  <Button
+                    variant="outline"
+                    onClick={() =>
+                      navigate(hasRole(["super_admin", "administrator"]) ? "/data-import" : "/login")
+                    }
+                  >
+                    <Upload className="h-4 w-4 text-accentPink" />
+                    {hasRole(["super_admin", "administrator"]) ? t.importPdf : "Admin Import Login"}
+                  </Button>
                 </div>
               </CardContent>
             </Card>

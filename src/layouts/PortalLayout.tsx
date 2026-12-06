@@ -10,6 +10,7 @@ import {
   FolderTree,
   Instagram,
   Landmark,
+  Lock,
   LogOut,
   MapPin,
   Menu,
@@ -282,9 +283,20 @@ export function PortalLayout() {
                 </div>
               </button>
             ) : (
-              <Badge variant="success" className="hidden sm:inline-flex">
-                Free Public Access
-              </Badge>
+              <div className="flex items-center gap-2">
+                <Badge variant="success" className="hidden sm:inline-flex">
+                  Free Public Access
+                </Badge>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => navigate("/login")}
+                  className="text-xs"
+                >
+                  <Lock className="h-3.5 w-3.5 text-accentPink" />
+                  <span className="hidden sm:inline">Admin Login</span>
+                </Button>
+              </div>
             )}
           </div>
         </header>
