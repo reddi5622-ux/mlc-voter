@@ -115,7 +115,7 @@ describe("MLC Voter Information Portal – Telangana (Official 2026 Catalog)", (
     renderApp("/");
     const ctaButtons = screen.getAllByRole("button", { name: /ENTER PORTAL/i });
     fireEvent.click(ctaButtons[ctaButtons.length - 1]);
-    expect(await screen.findByText(/Find Voter & Official MLC Rolls/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Find Your Voter Details Instantly/i)).toBeInTheDocument();
     expect(screen.getByText("Free Public Access")).toBeInTheDocument();
     expect(screen.queryByText("Authorized Portal Login")).not.toBeInTheDocument();
     expect(screen.queryByText(/DEMO DATA/i)).not.toBeInTheDocument();
@@ -219,5 +219,18 @@ describe("MLC Voter Information Portal – Telangana (Official 2026 Catalog)", (
 
     const logs = await portalService.getAuditLogs();
     await waitFor(() => expect(logs.some((l) => l.action === "VOTER_SEARCH")).toBe(true));
+
+    // Direct search by voter name without browsing polling station lists
+    renderApp("/voter-search");
+    const nameInput = await screen.findByPlaceholderText(/Enter voter full or partial name/i);
+    fireEvent.change(nameInput, { target: { value: "Graduate Elector" } });
+    fireEvent.click(screen.getByRole("button", { name: /Get My Voter Details/i }));
+
+    expect(await screen.findByText("Official Graduate Elector One")).toBeInTheDocument();
+    expect(screen.getByText(/S\.No #1/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Share Details on WhatsApp/i })).toHaveAttribute(
+      "href",
+      expect.stringContaining("https://wa.me/?text=")
+    );
   });
 });

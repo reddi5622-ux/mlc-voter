@@ -98,6 +98,12 @@ function assertClientRateLimit(maxPerMinute: number): void {
   searchTimestamps.push(now);
 }
 
+export interface VoterDetailMatch extends VoterRecord {
+  ps_name: string;
+  ps_location: string | null;
+  official_pdf_url?: string;
+}
+
 export const portalService = {
   isLiveBackend(): boolean {
     return isSupabaseConfigured && supabase !== null;
@@ -404,6 +410,77 @@ export const portalService = {
     });
 
     return { records, totalCount };
+  },
+
+  async searchVotersByName(params: {
+    nameQuery: string;
+    districtId?: string;
+    page: number;
+    pageSize: number;
+    actor: UserProfile | null;
+  }): Promise<{ records: VoterDetailMatch[]; totalCount: number }> {
+    const cleanQuery = params.nameQuery.trim();
+    if (cleanQuery.length < 2) {
+      throw new Error("Please enter at least 2 characters of the voter name.");
+    }
+
+    const settings = await this.getSettings();
+    assertClientRateLimit(settings.rate_limit_per_minute);
+    const safePageSize = Math.min(Math.max(params.pageSize, 1), settings.max_rows_per_page);
+
+    if (supabase) {
+      const { data, error } = await supabase.rpc("search_voters_by_name", {
+        _name_query: cleanQuery,
+        _district_id: params.districtId || null,
+        _page: params.page,
+        _page_size: safePageSize,
+      });
+      if (error) throw error;
+      const rows = (data ?? []) as (VoterDetailMatch & { total_count?: number })[];
+      const totalCount = rows.length > 0 ? Number(rows[0].total_count ?? rows.length) : 0;
+      const enriched = rows.map((row) => ({
+        ...row,
+        official_pdf_url: `https://ceotserms2.telangana.gov.in/MLC_ROLLS_2026/graduates/Popuppage.aspx?partNumber=${encodeURIComponent(row.part_number)}&roll=EnglishMotherRoll&acname=CON_003&acnameeng=C003`,
+      }));
+      return { records: enriched, totalCount };
+    }
+
+    const store = loadLocalStore();
+    const q = cleanQuery.toLowerCase();
+    const matched = store.voters
+      .filter((v) => {
+        if (params.districtId && v.district_id !== params.districtId) return false;
+        return v.voter_name.toLowerCase().includes(q);
+      })
+      .sort((a, b) => a.voter_name.localeCompare(b.voter_name) || a.serial_number - b.serial_number);
+
+    const totalCount = matched.length;
+    const start = (Math.max(params.page, 1) - 1) * safePageSize;
+    const pageRows: VoterDetailMatch[] = matched.slice(start, start + safePageSize).map((v) => {
+      const ps = store.pollingStations.find((s) => s.id === v.polling_station_id);
+      return {
+        ...v,
+        ps_name: ps?.ps_name ?? `PS ${v.ps_number}`,
+        ps_location: ps?.location_address ?? null,
+        official_pdf_url:
+          ps?.official_pdf_url ??
+          `https://ceotserms2.telangana.gov.in/MLC_ROLLS_2026/graduates/Popuppage.aspx?partNumber=${encodeURIComponent(v.part_number)}&roll=EnglishMotherRoll&acname=CON_003&acnameeng=C003`,
+      };
+    });
+
+    await this.logAudit({
+      actor: params.actor,
+      action: "VOTER_DIRECT_NAME_SEARCH",
+      resource_type: "electoral_roll_records",
+      district_id: params.districtId || null,
+      metadata: {
+        name_query_length: cleanQuery.length,
+        page: params.page,
+        result_count: pageRows.length,
+      },
+    });
+
+    return { records: pageRows, totalCount };
   },
 
   async getAllRecordsSummary(): Promise<VoterRecord[]> {
